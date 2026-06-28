@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Coin Toss Simulation</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #e3f2fd, #fff8e1);
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.15);
+      padding: 28px;
+      text-align: center;
+      border: 3px solid rgba(255, 193, 7, 0.45);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 10px auto 20px;
+      max-width: 820px;
+      font-size: 18px;
+      line-height: 1.5;
+      color: #475569;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border-left: 6px solid #f59e0b;
+      border-radius: 14px;
+      padding: 16px 18px;
+      text-align: left;
+      margin: 20px auto;
+      max-width: 900px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 22px 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 26px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .toss-btn {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .reset-btn {
+      background: #1e293b;
+      color: white;
+    }
+
+    .result-panel {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 20px 0 28px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border: 2px solid #e2e8f0;
+    }
+
+    .card .label {
+      font-size: 15px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .card .number {
+      font-size: 34px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .coin-area {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 18px;
+      margin: 25px auto;
+      max-width: 980px;
+      justify-items: center;
+    }
+
+    .coin {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #fff8c5, #facc15 42%, #ca8a04 100%);
+      border: 4px solid #92400e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 30px;
+      font-weight: 900;
+      color: #78350f;
+      position: relative;
+      box-shadow: inset -6px -8px 12px rgba(0, 0, 0, 0.13),
+                  inset 5px 5px 10px rgba(255, 255, 255, 0.7),
+                  0 8px 13px rgba(0, 0, 0, 0.18);
+    }
+
+    .coin::after {
+      content: "";
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px dashed rgba(120, 53, 15, 0.45);
+    }
+
+    .coin span {
+      z-index: 2;
+    }
+
+    .coin.flip {
+      animation: flipCoin 0.8s ease-in-out;
+    }
+
+    @keyframes flipCoin {
+      0% {
+        transform: rotateY(0deg) translateY(0);
+      }
+      35% {
+        transform: rotateY(720deg) translateY(-18px);
+      }
+      70% {
+        transform: rotateY(1080deg) translateY(0);
+      }
+      100% {
+        transform: rotateY(1440deg) translateY(0);
+      }
+    }
+
+    .results-list {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 16px;
+      margin: 20px auto;
+      max-width: 900px;
+      text-align: left;
+      border: 2px solid #e2e8f0;
+    }
+
+    .results-list h2 {
+      margin: 0 0 12px;
+      text-align: center;
+      color: #0f172a;
+      font-size: 22px;
+    }
+
+    .result-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .chip {
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: bold;
+      background: white;
+      border: 2px solid #cbd5e1;
+    }
+
+    .heads {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #166534;
+    }
+
+    .tails {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1e40af;
+    }
+
+    .message {
+      margin: 16px auto 8px;
+      max-width: 850px;
+      font-size: 17px;
+      line-height: 1.5;
+      color: #334155;
+      background: #fff7ed;
+      border-radius: 16px;
+      padding: 14px;
+      border: 2px solid #fed7aa;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 2px dashed #cbd5e1;
+      font-size: 16px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    @media (max-width: 900px) {
+      .result-panel {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .coin-area {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 20px;
+      }
+
+      .coin-area {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .coin {
+        width: 62px;
+        height: 62px;
+        font-size: 24px;
+      }
+
+      .coin::after {
+        width: 46px;
+        height: 46px;
+      }
+
+      .result-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Random Coin Toss Simulation</h1>
+    <p class="subtitle">
+      This simulation shows the idea of <strong>randomness</strong>. 
+      When 20 coins are tossed, each coin can randomly land on either <strong>Heads</strong> or <strong>Tails</strong>.
+    </p>
+
+    <div class="info-box">
+      <strong>Learning Idea:</strong> A random event is an event where the result cannot be predicted with certainty.
+      For each coin, the possible outcomes are Heads or Tails. Press the button to toss 20 coins and observe the results.
+    </div>
+
+    <div class="controls">
+      <button class="toss-btn" onclick="tossCoins()">Toss 20 Coins</button>
+      <button class="reset-btn" onclick="resetSimulation()">Reset</button>
+    </div>
+
+    <section class="result-panel">
+      <div class="card">
+        <div class="label">Total Coins</div>
+        <div class="number" id="totalCoins">20</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Heads</div>
+        <div class="number" id="headsCount">0</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Tails</div>
+        <div class="number" id="tailsCount">0</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Number of Tosses</div>
+        <div class="number" id="tossCount">0</div>
+      </div>
+    </section>
+
+    <section class="coin-area" id="coinArea"></section>
+
+    <section class="results-list">
+      <h2>Coin Results</h2>
+      <div class="result-chips" id="resultChips">
+        <span class="chip">Press “Toss 20 Coins” to begin</span>
+      </div>
+    </section>
+
+    <div class="message" id="message">
+      The result will be different each time because the outcome is random.
+    </div>
+
+    <div class="footer">
+      dibina oleh Alan Kho
+    </div>
+  </main>
+
+  <script>
+    const coinArea = document.getElementById("coinArea");
+    const resultChips = document.getElementById("resultChips");
+    const headsCountEl = document.getElementById("headsCount");
+    const tailsCountEl = document.getElementById("tailsCount");
+    const tossCountEl = document.getElementById("tossCount");
+    const messageEl = document.getElementById("message");
+
+    let tossCount = 0;
+    const totalCoins = 20;
+
+    function createCoins() {
+      coinArea.innerHTML = "";
+
+      for (let i = 1; i <= totalCoins; i++) {
+        const coin = document.createElement("div");
+        coin.className = "coin";
+        coin.id = `coin-${i}`;
+        coin.innerHTML = `<span>?</span>`;
+        coin.title = `Coin ${i}`;
+        coinArea.appendChild(coin);
+      }
+    }
+
+    function tossCoins() {
+      let heads = 0;
+      let tails = 0;
+      const results = [];
+
+      resultChips.innerHTML = "";
+
+      for (let i = 1; i <= totalCoins; i++) {
+        const outcome = Math.random() < 0.5 ? "Heads" : "Tails";
+        results.push(outcome);
+
+        if (outcome === "Heads") {
+          heads++;
+        } else {
+          tails++;
+        }
+
+        const coin = document.getElementById(`coin-${i}`);
+        coin.classList.remove("flip");
+
+        setTimeout(() => {
+          coin.classList.add("flip");
+          coin.innerHTML = `<span>${outcome === "Heads" ? "H" : "T"}</span>`;
+        }, i * 35);
+
+        const chip = document.createElement("span");
+        chip.className = `chip ${outcome === "Heads" ? "heads" : "tails"}`;
+        chip.textContent = `Coin ${i}: ${outcome}`;
+        resultChips.appendChild(chip);
+      }
+
+      tossCount++;
+      headsCountEl.textContent = heads;
+      tailsCountEl.textContent = tails;
+      tossCountEl.textContent = tossCount;
+
+      const headsPercent = ((heads / totalCoins) * 100).toFixed(0);
+      const tailsPercent = ((tails / totalCoins) * 100).toFixed(0);
+
+      messageEl.innerHTML = `
+        This toss produced <strong>${heads} Heads</strong> and <strong>${tails} Tails</strong>.
+        Heads = ${headsPercent}% and Tails = ${tailsPercent}%. 
+        Try tossing again and compare the results.
+      `;
+    }
+
+    function resetSimulation() {
+      tossCount = 0;
+      headsCountEl.textContent = "0";
+      tailsCountEl.textContent = "0";
+      tossCountEl.textContent = "0";
+      resultChips.innerHTML = `<span class="chip">Press “Toss 20 Coins” to begin</span>`;
+      messageEl.textContent = "The result will be different each time because the outcome is random.";
+      createCoins();
+    }
+
+    createCoins();
+  </script>
+</body>
+</html>
